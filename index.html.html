@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Importa Fácil | Simulador Educativo de Importación - UPAO 2026</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome para iconografía limpia -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .step-transition {
+      animation: fadeIn 0.35s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Estilos de impresión limpios para el reporte final (P5) */
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #ffffff; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BANNER PERMANENTE DE INDEPENDENCIA ACADÉMICA Y ALCANCE (R8 y Sec. 3.3) -->
+  <div class="bg-amber-50 border-b border-amber-200 text-amber-950 px-4 py-2.5 text-xs sm:text-sm sticky top-0 z-50 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <i class="fa-solid fa-graduation-cap text-amber-600 text-base shrink-0"></i>
+        <span>
+          <strong>Prototipo académico independiente (UPAO – Aplicaciones Informáticas Contables 2026).</strong> 
+          Simulación educativa y referencial, no vinculante y sin afiliación oficial con SUNAT.
+        </span>
+      </div>
+      <span class="inline-flex items-center gap-1.5 bg-amber-100/80 border border-amber-300 px-2.5 py-0.5 rounded-full text-xs font-medium text-amber-900 shrink-0">
+        <i class="fa-regular fa-calendar-check"></i> Parámetros: Dic. 2026 (Incl. D. Leg. 1714)
+      </span>
+    </div>
+  </div>
+
+  <!-- HEADER INSTITUCIONAL DEL PROYECTO -->
+  <header class="bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shrink-0">
+          <i class="fa-solid fa-compass text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Importa <span class="text-emerald-400">Fácil</span></h1>
+            <span class="text-[11px] uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md">La Libertad • Perú</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Orientador preventivo de tributos y requisitos aduaneros <span class="text-slate-400 hidden sm:inline">(Prototipo Académico – Grupo 7 UPAO)</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Botón de demostración rápida para Jurado Hackathon -->
+      <div class="flex items-center gap-2 self-start md:self-center">
+        <div class="relative group">
+          <button onclick="toggleDemoMenu()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Cargar Caso de Prueba</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div id="demoMenu" class="hidden absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-2 z-50">
+            <div class="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Escenarios para Demostración</div>
+            <button onclick="loadPreset('postal_bajo')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-50 flex flex-col border-b border-slate-100">
+              <span class="font-semibold text-slate-800">1. Envío Postal ≤ $200 (Accesorios)</span>
+              <span class="text-slate-500">SERPOST • $140 FOB • Posible inafectación</span>
+            </button>
+            <button onclick="loadPreset('primera_imp')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-50 flex flex-col border-b border-slate-100">
+              <span class="font-semibold text-slate-800">2. Primera Importación MYPE (Ropa nueva)</span>
+              <span class="text-slate-500">Carga Aérea • $1,200 FOB • Percepción 10% (D.Leg 1714)</span>
+            </button>
+            <button onclick="loadPreset('restringida')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-50 flex flex-col border-b border-slate-100">
+              <span class="font-semibold text-slate-800">3. Mercancía Restringida (Cosméticos)</span>
+              <span class="text-slate-500">Courier • $650 FOB • Alerta DIGEMID / VUCE</span>
+            </button>
+            <button onclick="loadPreset('prohibida_usada')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-50 flex flex-col">
+              <span class="font-semibold text-red-700">4. Ropa Usada / Exceso Postal</span>
+              <span class="text-slate-500">SERPOST • $2,400 FOB • Alerta Prohibición y Límite</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE PROGRESO DE 5 PANTALLAS (Sec. 3.3.2 del Informe) -->
+  <nav class="bg-white border-b border-slate-200 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="grid grid-cols-5 gap-1.5 sm:gap-3" id="stepperNav">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 1 (P1): INICIO Y PERFIL                                      -->
+    <!-- ===================================================================== -->
+    <section id="step-1" class="step-transition">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Columna izquierda: Bienvenida y propósito -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold mb-4">
+            <i class="fa-solid fa-shield-halved"></i> Eje 3: Facilitación del Cumplimiento Aduanero
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+            Planifica tu importación antes de comprar y evita sobrecostos o retenciones
+          </h2>
+          <p class="text-slate-600 mt-3 text-sm sm:text-base leading-relaxed">
+            <strong>Importa Fácil</strong> es una herramienta académica diseñada para emprendedores y pequeños importadores de la región <strong>La Libertad</strong>. Te ayuda a estimar referencialmente los tributos aduaneros y verificar si tu producto requiere permisos previos en SUNAT o VUCE.
+          </p>
+
+          <!-- Nota aclaratoria de independencia institucional (Sección 3.3 y 3.5.4) -->
+          <div class="mt-5 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 flex gap-3">
+            <i class="fa-solid fa-circle-info text-slate-500 text-base mt-0.5 shrink-0"></i>
+            <div>
+              <p class="font-semibold text-slate-800">Aviso sobre alcance académico e independencia:</p>
+              <p class="mt-0.5">
+                Este aplicativo web educativo (<strong>Importa Fácil – Prototipo UPAO 2026</strong>) es una propuesta académica independiente y <strong>no guarda afiliación, autorización ni respaldo institucional</strong> con el servicio postal oficial homónimo de SUNAT/SERPOST.
+              </p>
+            </div>
+          </div>
+
+          <!-- 3 Pilares de la Intervención (Sec. 3.2) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+              <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 text-sm">
+                <i class="fa-solid fa-calculator"></i>
+              </div>
+              <h3 class="font-semibold text-slate-800 text-sm">1. Simulación</h3>
+              <p class="text-xs text-slate-600 mt-1">Estima CIF, Ad Valorem, IGV, IPM y Percepción.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center mb-2 text-sm">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <h3 class="font-semibold text-slate-800 text-sm">2. Prevención</h3>
+              <p class="text-xs text-slate-600 mt-1">Detecta mercancías restringidas o prohibidas antes de pagar.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-2 text-sm">
+                <i class="fa-solid fa-book-open-reader"></i>
+              </div>
+              <h3 class="font-semibold text-slate-800 text-sm">3. Orientación</h3>
+              <p class="text-xs text-slate-600 mt-1">Explica cada regla y te enlaza directo a SUNAT y VUCE.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Selección de perfil e inicio -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center">1</span>
+            Configura tu perfil de consulta
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">Estos datos ajustan las alertas normativas (como el régimen de percepción).</p>
+
+          <div class="mt-5 space-y-5">
+            <!-- Tipo de Perfil -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">¿Cuál es tu perfil?</label>
+              <div class="grid grid-cols-1 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="userProfile" value="emprendedor" class="peer sr-only" checked onchange="state.profile = this.value">
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/40 hover:bg-slate-50 transition flex items-center gap-3">
+                    <i class="fa-solid fa-store text-emerald-600 text-lg"></i>
+                    <div>
+                      <div class="text-sm font-semibold text-slate-800">Emprendedor / MYPE de La Libertad</div>
+                      <div class="text-xs text-slate-500">Busco importar insumos o mercadería para mi negocio</div>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer">
+                  <input type="radio" name="userProfile" value="estudiante" class="peer sr-only" onchange="state.profile = this.value">
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/40 hover:bg-slate-50 transition flex items-center gap-3">
+                    <i class="fa-solid fa-user-graduate text-blue-600 text-lg"></i>
+                    <div>
+                      <div class="text-sm font-semibold text-slate-800">Estudiante / Académico</div>
+                      <div class="text-xs text-slate-500">Exploración educativa de tributación aduanera</div>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer">
+                  <input type="radio" name="userProfile" value="otro" class="peer sr-only" onchange="state.profile = this.value">
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/40 hover:bg-slate-50 transition flex items-center gap-3">
+                    <i class="fa-solid fa-user text-slate-600 text-lg"></i>
+                    <div>
+                      <div class="text-sm font-semibold text-slate-800">Importador Ocasional / Otro</div>
+                      <div class="text-xs text-slate-500">Compra personal o evaluación inicial</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Primera Importación (Clave para D. Leg. 1714) -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">
+                ¿Es tu primera importación para el consumo?
+                <button type="button" onclick="showGlossary('percepcion1714')" class="text-blue-600 hover:text-blue-800 ml-1 text-xs underline font-normal">
+                  ¿Por qué importa esto?
+                </button>
+              </label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="firstImport" value="si" class="peer sr-only" checked onchange="state.isFirstImport = true">
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/50 text-center transition">
+                    <div class="text-sm font-bold text-slate-800">Sí, es la primera</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Aplica supuesto 10% percepción</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="firstImport" value="no" class="peer sr-only" onchange="state.isFirstImport = false">
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/50 text-center transition">
+                    <div class="text-sm font-bold text-slate-800">No, ya importé antes</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Régimen general (3.5% ref.)</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Aceptación de Alcance Educativo -->
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" id="acceptDisclaimer" checked class="mt-1 rounded text-emerald-600 focus:ring-emerald-500">
+                <span class="text-xs text-slate-600 leading-relaxed">
+                  Comprendo que este simulador es <strong>orientativo y educativo</strong>. No reemplaza la clasificación arancelaria, la valoración aduanera ni la liquidación oficial de SUNAT.
+                </span>
+              </label>
+            </div>
+
+            <div id="p1-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-lg">
+              Por favor, confirma que comprendes el alcance referencial del simulador para continuar.
+            </div>
+
+            <button onclick="goToStep(2)" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3.5 px-5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+              <span>Continuar al Registro de Operación</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 2 (P2): DATOS DE LA OPERACIÓN (FUNCIONALIDAD F1)             -->
+    <!-- ===================================================================== -->
+    <section id="step-2" class="hidden step-transition">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Paso 2 de 5 • Funcionalidad F1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Registro de Datos de la Operación</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Ingresa los datos estimados de tu compra internacional. No ingreses datos personales sensibles ni RUC.</p>
+          </div>
+          <button type="button" onclick="openGlossaryModal()" class="self-start sm:self-center inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-xl transition">
+            <i class="fa-solid fa-book"></i> Glosario Aduanero Básico
+          </button>
+        </div>
+
+        <form id="operationForm" onsubmit="handleStep2Submit(event)" class="mt-6 space-y-6">
+          <!-- Bloque A: Mercancía -->
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-box-open text-slate-400"></i> 1. Características de la Mercancía
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Categoría Referencial *</label>
+                <select id="category" onchange="onCategoryChange()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
+                  <option value="ropa">Ropa, Calzado y Textiles</option>
+                  <option value="electronica" selected>Electrónica, Celulares y Accesorios</option>
+                  <option value="cosmeticos">Cosméticos, Perfumería y Cuidado Personal</option>
+                  <option value="alimentos">Alimentos, Bebidas y Suplementos</option>
+                  <option value="juguetes">Juguetes y Artículos Infantiles</option>
+                  <option value="maquinaria">Herramientas, Repuestos y Maquinaria</option>
+                  <option value="general">Uso General / Otros Artículos</option>
+                </select>
+                <p class="text-[11px] text-slate-500 mt-1">Sirve para activar alertas sectoriales y tasas referenciales.</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Descripción Comercial Breve *</label>
+                <input type="text" id="description" value="Audífonos inalámbricos bluetooth y cables USB" placeholder="Ej. Zapatillas deportivas de tela, cremas faciales..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                <p class="text-[11px] text-slate-500 mt-1">Sé específico: material, uso y composición ayudan a clasificar.</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">País de Origen / Procedencia *</label>
+                <select id="origin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
+                  <option value="China" selected>China</option>
+                  <option value="Estados Unidos">Estados Unidos</option>
+                  <option value="Brasil">Brasil</option>
+                  <option value="Colombia">Colombia</option>
+                  <option value="España">España / Unión Europea</option>
+                  <option value="Otro">Otro país</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Condición de la Mercancía *</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="condition" value="nueva" class="peer sr-only" checked>
+                    <div class="py-2.5 px-3 rounded-xl border border-slate-300 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center text-sm font-medium text-slate-700">
+                      Nueva
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="condition" value="usada" class="peer sr-only">
+                    <div class="py-2.5 px-3 rounded-xl border border-slate-300 peer-checked:border-amber-600 peer-checked:bg-amber-50 text-center text-sm font-medium text-slate-700">
+                      Usada / Reacond.
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloque B: Vía de Ingreso -->
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-plane-arrival text-slate-400"></i> 2. Modalidad / Vía de Ingreso al Perú
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="shippingMethod" value="postal" class="peer sr-only" onchange="validateCoherence()">
+                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/40 transition h-full">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-slate-800">Envío Postal (SERPOST)</span>
+                    <i class="fa-solid fa-envelopes-bulk text-blue-600"></i>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1.5">Régimen Importa Fácil SUNAT. Límite hasta <strong>US$ 2,000 FOB</strong>.</p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="shippingMethod" value="courier" class="peer sr-only" checked onchange="validateCoherence()">
+                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/40 transition h-full">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-slate-800">Courier / Envío Rápido</span>
+                    <i class="fa-solid fa-truck-fast text-blue-600"></i>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1.5">DHL, FedEx, UPS, etc. Entrega rápida (Despacho simplificado hasta $2,000).</p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="shippingMethod" value="carga" class="peer sr-only" onchange="validateCoherence()">
+                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/40 transition h-full">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-slate-800">Carga General (Aérea/Marít.)</span>
+                    <i class="fa-solid fa-ship text-blue-600"></i>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1.5">Importación para el consumo estándar (requiere Agente de Aduanas si > $2,000).</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Bloque C: Valores en USD (R1) -->
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-dollar-sign text-slate-400"></i> 3. Valores de la Operación (en Dólares Americanos - USD)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- FOB -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between mb-1">
+                  <label for="fob" class="text-sm font-bold text-slate-800">Valor FOB (US$) *</label>
+                  <button type="button" onclick="showGlossary('fob')" class="text-xs text-blue-600 hover:underline">¿Qué es?</button>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3 top-2.5 text-slate-400 text-sm">$</span>
+                  <input type="number" id="fob" step="0.01" min="1" value="450.00" required oninput="validateCoherence()" class="w-full rounded-lg border border-slate-300 pl-7 pr-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 bg-white">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Costo del producto puesto en puerto/aeropuerto de embarque.</p>
+              </div>
+
+              <!-- Flete -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between mb-1">
+                  <label for="freight" class="text-sm font-bold text-slate-800">Flete Internacional (US$) *</label>
+                  <button type="button" onclick="showGlossary('flete')" class="text-xs text-blue-600 hover:underline">¿Qué es?</button>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3 top-2.5 text-slate-400 text-sm">$</span>
+                  <input type="number" id="freight" step="0.01" min="0" value="65.00" required oninput="validateCoherence()" class="w-full rounded-lg border border-slate-300 pl-7 pr-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 bg-white">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Costo del transporte internacional hasta el Perú (si es envío gratis, ingresa 0).</p>
+              </div>
+
+              <!-- Seguro -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between mb-1">
+                  <label for="insurance" class="text-sm font-bold text-slate-800">Seguro (US$) *</label>
+                  <button type="button" onclick="applyRefInsurance()" class="text-xs text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded font-medium hover:bg-emerald-200">Estimar 1.5%</button>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3 top-2.5 text-slate-400 text-sm">$</span>
+                  <input type="number" id="insurance" step="0.01" min="0" value="6.75" required oninput="validateCoherence()" class="w-full rounded-lg border border-slate-300 pl-7 pr-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 bg-white">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Si no contrataste póliza, SUNAT aplica tabla de seguro referencial según partida.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aviso dinámico de coherencia (Validación F1 / R5) -->
+          <div id="coherenceAlert" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm flex items-start gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg mt-0.5"></i>
+            <div id="coherenceAlertText"></div>
+          </div>
+
+          <!-- Botones de navegación -->
+          <div class="pt-4 flex flex-col-reverse sm:flex-row justify-between gap-3">
+            <button type="button" onclick="goToStep(1)" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i> Volver al Perfil
+            </button>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>Calcular Simulación Referencial</span>
+              <i class="fa-solid fa-calculator"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 3 (P3): RESULTADO DE SIMULACIÓN REFERENCIAL (F2)             -->
+    <!-- ===================================================================== -->
+    <section id="step-3" class="hidden step-transition">
+      <div class="space-y-6">
+        
+        <!-- Encabezado y Regla Especial Postal si aplica (R5) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Paso 3 de 5 • Funcionalidad F2</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Simulación Referencial de Tributos Aduaneros</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1" id="simSubtitle">Desglose educativo basado en los valores registrados.</p>
+            </div>
+
+            <!-- Selector de Tasa Ad Valorem Referencial (R2) -->
+            <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600">Tasa Ad Valorem Ref. (R2)</label>
+                <span class="text-[11px] text-slate-500">Depende de Subpartida Nacional</span>
+              </div>
+              <select id="adValoremRate" onchange="recalculateSimulation()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500">
+                <option value="0">0% (Ej. Equipos TIC / Insumos)</option>
+                <option value="6" selected>6% (Tasa General Intermedia)</option>
+                <option value="11">11% (Ej. Textil / Calzado)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Banner dinámico para Regla R5 (Envíos Postales SERPOST) -->
+          <div id="postalRuleBanner" class="hidden mt-4 p-4 rounded-xl border text-sm"></div>
+        </div>
+
+        <!-- Grid de Resultados: Tabla Desglose + Visualización Gráfica -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Tabla Detallada Paso a Paso (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+              <h3 class="font-semibold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-table-list text-emerald-400"></i> Liquidación Referencial Paso a Paso (USD)
+              </h3>
+              <span class="text-[11px] bg-slate-800 px-2.5 py-0.5 rounded text-slate-300">No vinculante</span>
+            </div>
+
+            <div class="divide-y divide-slate-100 text-sm">
+              <!-- Base CIF (R1) -->
+              <div class="p-4 sm:px-6 bg-slate-50/70">
+                <div class="flex justify-between items-center font-bold text-slate-900">
+                  <span>1. Valor CIF Referencial (Base Aduanera)</span>
+                  <span id="res-cif" class="text-base">$ 0.00</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1" id="res-cif-formula">FOB ($0.00) + Flete ($0.00) + Seguro ($0.00) — Regla R1</p>
+              </div>
+
+              <!-- Ad Valorem (R2) -->
+              <div class="p-4 sm:px-6 flex justify-between items-start gap-4">
+                <div>
+                  <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                    <span>2. Derechos Ad Valorem (<span id="lbl-av-rate">6%</span>)</span>
+                    <button onclick="showGlossary('advalorem')" class="text-slate-400 hover:text-blue-600"><i class="fa-regular fa-circle-question"></i></button>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Calculado sobre el Valor CIF. Sujeto a Subpartida Nacional (D.S. 404-2021-EF).</p>
+                </div>
+                <span id="res-av" class="font-semibold text-slate-800 shrink-0">$ 0.00</span>
+              </div>
+
+              <!-- IGV 16% (R3) -->
+              <div class="p-4 sm:px-6 flex justify-between items-start gap-4">
+                <div>
+                  <div class="font-semibold text-slate-800">3. Impuesto General a las Ventas - IGV (16%)</div>
+                  <p class="text-xs text-slate-500 mt-0.5">Aplicado sobre (CIF + Ad Valorem + ISC si correspondiera).</p>
+                </div>
+                <span id="res-igv" class="font-semibold text-slate-800 shrink-0">$ 0.00</span>
+              </div>
+
+              <!-- IPM 2% (R3) -->
+              <div class="p-4 sm:px-6 flex justify-between items-start gap-4">
+                <div>
+                  <div class="font-semibold text-slate-800">4. Impuesto de Promoción Municipal - IPM (2%)</div>
+                  <p class="text-xs text-slate-500 mt-0.5">Aplicado conjuntamente con el IGV sobre la misma base imponible.</p>
+                </div>
+                <span id="res-ipm" class="font-semibold text-slate-800 shrink-0">$ 0.00</span>
+              </div>
+
+              <!-- Percepción IGV (R4 - D. Leg. 1714) -->
+              <div class="p-4 sm:px-6 bg-amber-50/40 flex justify-between items-start gap-4">
+                <div>
+                  <div class="font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
+                    <span>5. Percepción del IGV (<span id="lbl-perc-rate">10%</span>)</span>
+                    <span class="text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">D. Leg. 1714 (2026)</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1" id="res-perc-reason">
+                    Pago adelantado de IGV calculado sobre (CIF + Ad Valorem + IGV + IPM).
+                  </p>
+                </div>
+                <span id="res-perc" class="font-bold text-amber-800 shrink-0">$ 0.00</span>
+              </div>
+
+              <!-- Totales -->
+              <div class="p-5 sm:px-6 bg-emerald-50/70 space-y-2">
+                <div class="flex justify-between items-center text-sm font-bold text-emerald-950">
+                  <span>Total Tributos y Percepción Estimados:</span>
+                  <span id="res-total-taxes" class="text-lg text-emerald-700">$ 0.00</span>
+                </div>
+                <div class="flex justify-between items-center text-base font-extrabold text-slate-900 pt-2 border-t border-emerald-200/80">
+                  <span>Costo Total Desembolsado Estimado (CIF + Tributos):</span>
+                  <span id="res-grand-total" class="text-xl text-slate-900">$ 0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Gráfico Visual y Advertencias de Conceptos No Determinados (5 cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Gráfico de Composición del Costo -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <h3 class="font-bold text-slate-800 text-sm mb-1">Estructura de Costo Estimado</h3>
+              <p class="text-xs text-slate-500 mb-4">Proporción entre mercancía/logística y carga tributaria.</p>
+
+              <!-- Barra apilada visual -->
+              <div class="w-full h-7 rounded-full bg-slate-100 overflow-hidden flex shadow-inner mb-4" id="costBarChart">
+                <!-- Segmentos inyectados por JS -->
+              </div>
+
+              <!-- Leyenda detallada -->
+              <div class="space-y-2.5 text-xs" id="chartLegend">
+                <!-- Generada por JS -->
+              </div>
+            </div>
+
+            <!-- Conceptos que el simulador NO determina automáticamente (Sec. 3.3.2 - P3 y R7) -->
+            <div class="bg-slate-800 text-slate-200 rounded-2xl p-5 shadow-sm">
+              <h4 class="font-bold text-white text-sm flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation text-amber-400"></i>
+                Conceptos no incluidos automáticamente
+              </h4>
+              <ul class="mt-3 space-y-2 text-xs text-slate-300 list-disc pl-4">
+                <li><strong>ISC, Derechos Antidumping o Compensatorios (R7):</strong> Aplican a mercancías específicas (ej. vehículos, bebidas, ciertos textiles/calzado según origen).</li>
+                <li><strong>Ajustes de Valoración OMC:</strong> Si SUNAT duda del valor declarado, puede aplicar métodos secundarios de valoración.</li>
+                <li><strong>Gastos Operativos Locales:</strong> Almacenaje, desaduanaje, comisión de courier o agente de aduanas y transporte hasta Trujillo/La Libertad.</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Botones de navegación -->
+        <div class="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-2">
+          <button type="button" onclick="goToStep(2)" class="px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> Modificar Datos
+          </button>
+          <button type="button" onclick="goToStep(4)" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Verificar Requisitos y Alertas</span>
+            <i class="fa-solid fa-shield-cat"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 4 (P4): REQUISITOS, ALERTAS Y ORIENTADOR (F3 y F4)           -->
+    <!-- ===================================================================== -->
+    <section id="step-4" class="hidden step-transition">
+      <div class="space-y-6">
+        
+        <!-- Semáforo Orientativo de Riesgo/Requisitos (F5 / P4) -->
+        <div id="trafficLightCard" class="rounded-2xl p-6 border-2 shadow-sm transition-all">
+          <!-- Contenido dinámico generado por JS -->
+        </div>
+
+        <!-- Lista de Alertas Estructuradas (F4: Qué significa, Por qué aparece, Qué acción realizar, Base y Enlace) -->
+        <div>
+          <div class="mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Paso 4 de 5 • Funcionalidades F3 y F4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Orientador de Alertas y Verificación Previa</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Revisa cada alerta detectada según el perfil y mercancía ingresados antes de concretar tu compra en el exterior.
+            </p>
+          </div>
+
+          <div id="alertsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Tarjetas de alertas generadas dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Lista de Verificación Previa (Checklist interactivo F3) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-emerald-600"></i> Lista de Verificación Recomendada Antes de Importar (F3)
+          </h3>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Marca los pasos que ya verificaste o te comprometes a revisar:</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70">
+              <input type="checkbox" class="mt-0.5 rounded text-emerald-600">
+              <span>Identifiqué la <strong>Subpartida Nacional (10 dígitos)</strong> en el portal de Tratamiento Arancelario de SUNAT.</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70">
+              <input type="checkbox" class="mt-0.5 rounded text-emerald-600">
+              <span>Verifiqué si la subpartida está sujeta a <strong>mercancías restringidas o prohibidas</strong> (Procedimiento DESPA-PE.00.06).</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70">
+              <input type="checkbox" class="mt-0.5 rounded text-emerald-600">
+              <span>De requerir permiso sectorial (DIGEMID, DIGESA, MTC, etc.), consulté el trámite en la <strong>VUCE</strong> antes del embarque.</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70">
+              <input type="checkbox" class="mt-0.5 rounded text-emerald-600">
+              <span>Cuento con comprobante de pago / invoice real y medio de pago bancarizado para sustentar el <strong>Valor en Aduana</strong>.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Enlaces Oficiales Directos (C1) -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6">
+          <h3 class="font-bold text-sm uppercase tracking-wider text-emerald-400 mb-3">Fuentes Oficiales Recomendadas</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <a href="https://www.sunat.gob.pe/orientacionaduanera/mercanciasrestringidas/vuce.html" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex flex-col justify-between">
+              <span class="font-bold text-white flex items-center justify-between">SUNAT Restringidas <i class="fa-solid fa-arrow-up-right-from-square text-emerald-400"></i></span>
+              <span class="text-slate-400 mt-1.5">Consulta oficial de mercancías restringidas y prohibidas.</span>
+            </a>
+            <a href="https://www.vuce.gob.pe/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex flex-col justify-between">
+              <span class="font-bold text-white flex items-center justify-between">Portal VUCE Perú <i class="fa-solid fa-arrow-up-right-from-square text-emerald-400"></i></span>
+              <span class="text-slate-400 mt-1.5">Ventanilla Única de Comercio Exterior (permisos sectoriales).</span>
+            </a>
+            <a href="https://www.sunat.gob.pe/orientacionaduanera/despsimpimportacion/pagos.html" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex flex-col justify-between">
+              <span class="font-bold text-white flex items-center justify-between">Tributos SUNAT <i class="fa-solid fa-arrow-up-right-from-square text-emerald-400"></i></span>
+              <span class="text-slate-400 mt-1.5">Orientación oficial sobre tributos a cancelar en importación.</span>
+            </a>
+            <a href="https://cultura.sunat.gob.pe/sites/default/files/2026-01/2025_Cartilla3_ImportacionFormal.pdf" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex flex-col justify-between">
+              <span class="font-bold text-white flex items-center justify-between">Cartilla Importación <i class="fa-solid fa-arrow-up-right-from-square text-emerald-400"></i></span>
+              <span class="text-slate-400 mt-1.5">Guía de Cultura Tributaria y Aduanera SUNAT.</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Botones de navegación -->
+        <div class="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-2">
+          <button type="button" onclick="goToStep(3)" class="px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> Volver a Simulación
+          </button>
+          <button type="button" onclick="goToStep(5)" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Ver Reporte y Autoevaluación</span>
+            <i class="fa-solid fa-file-lines"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 5 (P5): REPORTE Y AUTOEVALUACIÓN (FUNCIONALIDAD F5)          -->
+    <!-- ===================================================================== -->
+    <section id="step-5" class="hidden step-transition">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Columna Izquierda: Reporte Consolidado Imprimible (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 print-shadow-none" id="reportCard">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Reporte de Orientación Preventiva</span>
+              <h2 class="text-xl font-bold text-slate-900">Importa Fácil – Resumen de Simulación</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5" id="reportDate">Fecha de consulta: Diciembre 2026</p>
+            </div>
+            <div class="flex gap-2 no-print">
+              <button onclick="copyReportSummary()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
+              <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Imprimir / PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Aviso obligatorio en reporte (R8) -->
+          <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+            <strong>AVISO IMPORTANTE:</strong> Documento generado con fines estrictamente académicos (Grupo 7 – UPAO). Los valores son referenciales y no constituyen liquidación aduanera ni clasificación arancelaria oficial.
+          </div>
+
+          <!-- Datos de la operación -->
+          <div class="mt-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Datos de la Operación Evaluada</h3>
+            <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs sm:text-sm bg-slate-50 p-4 rounded-xl border border-slate-100" id="reportOperationDetails">
+              <!-- Llenado por JS -->
+            </div>
+          </div>
+
+          <!-- Resumen Tributario -->
+          <div class="mt-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">2. Estimación Tributaria Referencial (USD)</h3>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-1.5 text-xs sm:text-sm" id="reportTaxDetails">
+              <!-- Llenado por JS -->
+            </div>
+          </div>
+
+          <!-- Nivel de Riesgo y Alertas -->
+          <div class="mt-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">3. Diagnóstico de Requisitos y Alertas</h3>
+            <div id="reportAlertsSummary" class="text-xs space-y-2">
+              <!-- Llenado por JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Autoevaluación e Indicadores Piloto (Sec. 3.4) (5 cols) -->
+        <div class="lg:col-span-5 space-y-6 no-print">
+          
+          <!-- Cuestionario Breve de Autoevaluación -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Evaluación de Impacto • Sec. 3.4</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5">Autoevaluación Rápida (Anónima)</h3>
+            <p class="text-xs text-slate-500 mt-1">Ayúdanos a medir si esta orientación mejoró tu comprensión preventiva.</p>
+
+            <form id="selfEvalForm" onsubmit="submitSelfEval(event)" class="mt-4 space-y-4 text-xs sm:text-sm">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1.5">
+                  1. ¿Qué elementos conforman la base referencial inicial sobre la que se calculan los tributos?
+                </label>
+                <select id="q1" required class="w-full rounded-xl border border-slate-300 p-2.5 text-xs bg-white">
+                  <option value="">Selecciona una respuesta...</option>
+                  <option value="wrong1">Solo el precio del producto en tienda (FOB)</option>
+                  <option value="correct">Valor CIF (FOB + Flete Internacional + Seguro)</option>
+                  <option value="wrong2">Únicamente el costo del envío courier</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1.5">
+                  2. Antes de pagar al proveedor extranjero, ¿qué debes verificar respecto a la mercancía?
+                </label>
+                <select id="q2" required class="w-full rounded-xl border border-slate-300 p-2.5 text-xs bg-white">
+                  <option value="">Selecciona una respuesta...</option>
+                  <option value="correct">Su subpartida nacional y si es mercancía restringida o prohibida en SUNAT/VUCE</option>
+                  <option value="wrong1">Nada, los permisos se tramitan después de que llegue a Trujillo</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1.5">
+                  3. ¿Consultarás las fuentes oficiales (SUNAT / VUCE) antes de concretar tu próxima importación?
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="q3" value="si" class="peer sr-only" required>
+                    <div class="p-2.5 rounded-xl border border-slate-300 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center font-semibold text-xs">
+                      Sí, me comprometo
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="q3" value="no" class="peer sr-only">
+                    <div class="p-2.5 rounded-xl border border-slate-300 peer-checked:border-slate-600 peer-checked:bg-slate-100 text-center font-semibold text-xs">
+                      Aún tengo dudas
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" id="evalSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition shadow-sm text-xs sm:text-sm">
+                Enviar Autoevaluación y Ver Indicadores
+              </button>
+            </form>
+
+            <!-- Retroalimentación tras enviar -->
+            <div id="evalFeedback" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+              <!-- Inyectado por JS -->
+            </div>
+          </div>
+
+          <!-- Panel de Indicadores Piloto (Tabla Sec. 3.4 del Informe) -->
+          <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-sm text-emerald-400">Panel de Indicadores Piloto (UPAO)</h4>
+              <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300" id="sessionCounter">Sesión actual</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-4">
+              Metas propuestas en el informe para validar el cambio de conducta en pequeños importadores de La Libertad:
+            </p>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-300">Identifican componentes (CIF, AV, IGV)</span>
+                  <span class="font-bold text-emerald-400" id="kpi-comp">Meta: ≥ 80%</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div id="bar-comp" class="bg-emerald-500 h-full transition-all duration-500" style="width: 80%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-300">Reconocen verificación previa restric.</span>
+                  <span class="font-bold text-emerald-400" id="kpi-rest">Meta: ≥ 85%</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div id="bar-rest" class="bg-emerald-500 h-full transition-all duration-500" style="width: 85%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-300">Declaran consulta previa oficial</span>
+                  <span class="font-bold text-blue-400" id="kpi-cons">Meta: ≥ 80%</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div id="bar-cons" class="bg-blue-500 h-full transition-all duration-500" style="width: 80%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between gap-3">
+            <button type="button" onclick="goToStep(4)" class="w-1/2 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-medium text-xs hover:bg-slate-50">
+              ← Volver a Alertas
+            </button>
+            <button type="button" onclick="resetSimulator()" class="w-1/2 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs">
+              Nueva Simulación ↻
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER ACADÉMICO -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 px-4 text-xs text-slate-500 no-print">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <p class="font-semibold text-slate-700">Universidad Privada Antenor Orrego (UPAO) • Facultad de Ciencias Económicas</p>
+        <p class="mt-0.5">Escuela Profesional de Contabilidad y Finanzas • Hackathon Interno – Aplicaciones Informáticas Contables 2026 (Grupo 7)</p>
+      </div>
+      <div class="text-center sm:text-right">
+        <p>Trujillo, La Libertad – Perú • Diciembre 2026</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Herramienta educativa. No sustituye asesoría aduanera ni pronunciamiento de SUNAT.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE GLOSARIO Y EXPLICACIONES EDUCATIVAS (Sin usar alert()) -->
+  <div id="glossaryModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 step-transition">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modalTitle" class="font-bold text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-emerald-600"></i> Glosario Aduanero
+        </h3>
+        <button onclick="closeGlossaryModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="mt-4 text-xs sm:text-sm text-slate-600 space-y-3 leading-relaxed max-h-[65vh] overflow-y-auto">
+        <!-- Contenido dinámico -->
+      </div>
+      <div class="mt-5 pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="closeGlossaryModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Para confirmación de copiado) -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 z-50">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">Resumen copiado al portapapeles</span>
+  </div>
+
+  <!-- LÓGICA DE LA APLICACIÓN -->
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      currentStep: 1,
+      profile: 'emprendedor',
+      isFirstImport: true,
+      operation: {
+        category: 'electronica',
+        description: 'Audífonos inalámbricos bluetooth y cables USB',
+        origin: 'China',
+        condition: 'nueva',
+        shippingMethod: 'courier',
+        fob: 450.00,
+        freight: 65.00,
+        insurance: 6.75
+      },
+      simulation: {
+        cif: 0,
+        avRate: 6,
+        adValorem: 0,
+        igv: 0,
+        ipm: 0,
+        percRate: 10,
+        percReason: '',
+        perception: 0,
+        totalTaxes: 0,
+        grandTotal: 0,
+        isPostalExempt: false,
+        exceedsPostalLimit: false
+      },
+      alerts: [],
+      riskLevel: 'amber', // 'green' | 'amber' | 'red'
+      pilotStats: {
+        sessions: 10, // Base demostrativa de piloto
+        compCorrect: 8,
+        restCorrect: 9,
+        consYes: 8
+      }
+    };
+
+    const stepsMetadata = [
+      { num: 1, short: 'Perfil', full: '1. Inicio y Perfil' },
+      { num: 2, short: 'Datos', full: '2. Operación' },
+      { num: 3, short: 'Tributos', full: '3. Simulación' },
+      { num: 4, short: 'Alertas', full: '4. Requisitos' },
+      { num: 5, short: 'Reporte', full: '5. Reporte' }
+    ];
+
+    const categoryDefaults = {
+      ropa: { av: 11, label: 'Ropa, Calzado y Textiles', entity: 'PRODUCE / INDECOPI (Etiquetado)', restricted: false },
+      electronica: { av: 0, label: 'Electrónica, Celulares y Accesorios', entity: 'MTC (Homologación de equipos)', restricted: true },
+      cosmeticos: { av: 6, label: 'Cosméticos, Perfumería y Cuidado Personal', entity: 'DIGEMID (Notificación Sanitaria)', restricted: true },
+      alimentos: { av: 6, label: 'Alimentos, Bebidas y Suplementos', entity: 'DIGESA / SENASA', restricted: true },
+      juguetes: { av: 6, label: 'Juguetes y Artículos Infantiles', entity: 'DIGESA (Registro Sanitario)', restricted: true },
+      maquinaria: { av: 0, label: 'Herramientas, Repuestos y Maquinaria', entity: 'PRODUCE / MTC (según equipo)', restricted: false },
+      general: { av: 6, label: 'Uso General / Otros Artículos', entity: 'SUNAT (Verificar Subpartida)', restricted: false }
+    };
+
+    // =========================================================================
+    // INICIALIZACIÓN Y NAVEGACIÓN POR PASOS
+    // =========================================================================
+    window.onload = function() {
+      renderStepper();
+      onCategoryChange();
+    };
+
+    function renderStepper() {
+      const nav = document.getElementById('stepperNav');
+      nav.innerHTML = stepsMetadata.map(s => {
+        const isActive = s.num === state.currentStep;
+        const isDone = s.num < state.currentStep;
+        let classes = 'border-slate-200 bg-slate-50 text-slate-400';
+        if (isActive) classes = 'border-emerald-600 bg-emerald-50 text-emerald-800 font-bold shadow-xs';
+        else if (isDone) classes = 'border-slate-800 bg-slate-900 text-white font-medium cursor-pointer';
+
+        return `
+          <button type="button" onclick="${isDone ? `goToStep(${s.num})` : ''}" 
+            class="px-2 py-2 sm:px-3 sm:py-2.5 rounded-xl border text-center transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 ${classes}">
+            <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center ${isActive ? 'bg-emerald-600 text-white' : (isDone ? 'bg-emerald-500 text-slate-900 font-bold' : 'bg-slate-200 text-slate-600')}">
+              ${isDone ? '<i class="fa-solid fa-check text-[10px]"></i>' : s.num}
+            </span>
+            <span class="text-[11px] sm:text-xs truncate">${s.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goToStep(stepNumber) {
+      // Validación en Paso 1
+      if (state.currentStep === 1 && stepNumber > 1) {
+        const accepted = document.getElementById('acceptDisclaimer').checked;
+        if (!accepted) {
+          document.getElementById('p1-error').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('p1-error').classList.add('hidden');
+      }
+
+      // Ejecutar cálculos antes de entrar a P3, P4 o P5
+      if (stepNumber >= 3) {
+        syncOperationFromForm();
+        recalculateSimulation();
+      }
+      if (stepNumber >= 4) {
+        evaluateRequirementsAndAlerts();
+      }
+      if (stepNumber === 5) {
+        renderFinalReport();
+      }
+
+      // Ocultar todas las secciones y mostrar la elegida
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`step-${i}`).classList.add('hidden');
+      }
+      document.getElementById(`step-${stepNumber}`).classList.remove('hidden');
+      state.currentStep = stepNumber;
+      renderStepper();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // PANTALLA 2: MANEJO DE FORMULARIO Y COHERENCIA
+    // =========================================================================
+    function onCategoryChange() {
+      const cat = document.getElementById('category').value;
+      const defaultAv = categoryDefaults[cat]?.av ?? 6;
+      document.getElementById('adValoremRate').value = defaultAv.toString();
+    }
+
+    function applyRefInsurance() {
+      const fob = parseFloat(document.getElementById('fob').value) || 0;
+      const est = (fob * 0.015).toFixed(2);
+      document.getElementById('insurance').value = est;
+      validateCoherence();
+    }
+
+    function validateCoherence() {
+      const method = document.querySelector('input[name="shippingMethod"]:checked').value;
+      const fob = parseFloat(document.getElementById('fob').value) || 0;
+      const alertBox = document.getElementById('coherenceAlert');
+      const alertText = document.getElementById('coherenceAlertText');
+
+      if (method === 'postal' && fob > 2000) {
+        alertBox.classList.remove('hidden');
+        alertText.innerHTML = `
+          <strong>Alerta de límite postal (Regla R5):</strong> El régimen oficial <em>Importa Fácil (SERPOST)</em> admite envíos de hasta <strong>US$ 2,000.00 FOB</strong>. Al superar este monto, la mercancía pasa a trámite de importación general y requerirá Agente de Aduanas.
+        `;
+      } else if (method === 'postal' && fob <= 200) {
+        alertBox.classList.remove('hidden');
+        alertText.innerHTML = `
+          <strong>Nota sobre envíos postales ≤ US$ 200 FOB:</strong> Como regla general, los envíos postales de hasta US$ 200 FOB pueden acceder a distribución directa sin pago de tributos (salvo excepciones normativas o mercancías restringidas).
+        `;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function syncOperationFromForm() {
+      state.operation = {
+        category: document.getElementById('category').value,
+        description: document.getElementById('description').value.trim() || 'Mercancía sin descripción detallada',
+        origin: document.getElementById('origin').value,
+        condition: document.querySelector('input[name="condition"]:checked').value,
+        shippingMethod: document.querySelector('input[name="shippingMethod"]:checked').value,
+        fob: Math.max(0, parseFloat(document.getElementById('fob').value) || 0),
+        freight: Math.max(0, parseFloat(document.getElementById('freight').value) || 0),
+        insurance: Math.max(0, parseFloat(document.getElementById('insurance').value) || 0)
+      };
+    }
+
+    function handleStep2Submit(e) {
+      e.preventDefault();
+      goToStep(3);
+    }
+
+    // =========================================================================
+    // PANTALLA 3: MOTOR DE SIMULACIÓN TRIBUTARIA (REGLAS R1 - R7)
+    // =========================================================================
+    function recalculateSimulation() {
+      const op = state.operation;
+      const avRate = parseFloat(document.getElementById('adValoremRate').value) || 0;
+
+      // R1. Valor CIF referencial
+      const cif = op.fob + op.freight + op.insurance;
+
+      // R5. Regla especial envíos postales
+      const isPostalExempt = (op.shippingMethod === 'postal' && op.fob <= 200);
+      const exceedsPostalLimit = (op.shippingMethod === 'postal' && op.fob > 2000);
+
+      // R4. Determinación de tasa referencial de Percepción del IGV (D. Leg. 1714 vigente 02/03/2026)
+      let percRate = 3.5;
+      let percReason = 'Tasa general (3.5%) aplicable a importadores recurrentes sin supuestos de incremento.';
+
+      if (state.isFirstImport) {
+        percRate = 10;
+        percReason = 'Tasa excepcional del 10% (D. Leg. N.° 1714 vigente desde 02/03/2026) por tratarse de primera importación para el consumo gravada con IGV (o supuestos de incumplimiento/SSCO).';
+      } else if (op.condition === 'usada') {
+        percRate = 5;
+        percReason = 'Tasa referencial del 5% cuando el importador nacionaliza bienes usados (sujeto a verificación de requisitos legales vigentes).';
+      }
+
+      // Cálculo de tributos (Si es envío postal <= $200, mostramos exoneración referencial)
+      let adValorem = 0;
+      let igv = 0;
+      let ipm = 0;
+      let perception = 0;
+
+      if (!isPostalExempt) {
+        // R2. Ad Valorem
+        adValorem = cif * (avRate / 100);
+        // R3. IGV (16%) e IPM (2%) sobre (CIF + Ad Valorem)
+        const taxBase = cif + adValorem;
+        igv = taxBase * 0.16;
+        ipm = taxBase * 0.02;
+        // R4. Percepción sobre (CIF + Ad Valorem + IGV + IPM)
+        const percBase = taxBase + igv + ipm;
+        perception = percBase * (percRate / 100);
+      }
+
+      const totalTaxes = adValorem + igv + ipm + perception;
+      const grandTotal = cif + totalTaxes;
+
+      state.simulation = {
+        cif, avRate, adValorem, igv, ipm, percRate, percReason, perception, totalTaxes, grandTotal, isPostalExempt, exceedsPostalLimit
+      };
+
+      renderSimulationUI();
+    }
+
+    function renderSimulationUI() {
+      const op = state.operation;
+      const sim = state.simulation;
+      const fmt = (n) => `$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      document.getElementById('simSubtitle').textContent = 
+        `Operación: ${op.description} (${op.origin}) • Vía: ${getShippingLabel(op.shippingMethod)} • Condición: ${op.condition.toUpperCase()}`;
+
+      // Banner Regla R5 (Postal)
+      const postalBanner = document.getElementById('postalRuleBanner');
+      if (sim.isPostalExempt) {
+        postalBanner.className = 'mt-4 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs sm:text-sm';
+        postalBanner.innerHTML = `
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-envelope-circle-check text-emerald-600 text-lg mt-0.5"></i>
+            <div>
+              <strong>Supuesto Especial Envío Postal ≤ US$ 200 FOB (Regla R5):</strong> 
+              En envíos postales a través de SERPOST cuyo valor FOB no supera los US$ 200, la regla general contempla distribución directa inafecta de tributos. <em>Nota: SUNAT puede determinar tributos si existen excepciones o envíos consolidados.</em>
+            </div>
+          </div>
+        `;
+      } else if (sim.exceedsPostalLimit) {
+        postalBanner.className = 'mt-4 p-4 rounded-xl border border-red-300 bg-red-50 text-red-950 text-xs sm:text-sm';
+        postalBanner.innerHTML = `
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-exclamation text-red-600 text-lg mt-0.5"></i>
+            <div>
+              <strong>Límite Postal Excedido (> US$ 2,000 FOB):</strong> 
+              Este envío supera el tope del régimen postal Importa Fácil (US$ 2,000 FOB). Se simula bajo el esquema tributario del Régimen General de Importación para el Consumo.
+            </div>
+          </div>
+        `;
+      } else {
+        postalBanner.classList.add('hidden');
+      }
+
+      // Llenar tabla
+      document.getElementById('res-cif').textContent = fmt(sim.cif);
+      document.getElementById('res-cif-formula').textContent = `FOB (${fmt(op.fob)}) + Flete (${fmt(op.freight)}) + Seguro (${fmt(op.insurance)}) — Regla R1`;
+      document.getElementById('lbl-av-rate').textContent = `${sim.avRate}%`;
+      document.getElementById('res-av').textContent = fmt(sim.adValorem);
+      document.getElementById('res-igv').textContent = fmt(sim.igv);
+      document.getElementById('res-ipm').textContent = fmt(sim.ipm);
+      document.getElementById('lbl-perc-rate').textContent = sim.isPostalExempt ? '0% (Inafecto ref.)' : `${sim.percRate}%`;
+      document.getElementById('res-perc-reason').textContent = sim.isPostalExempt 
+        ? 'No aplica percepción en envíos postales inafectos ≤ US$ 200 FOB.' 
+        : sim.percReason;
+      document.getElementById('res-perc').textContent = fmt(sim.perception);
+      document.getElementById('res-total-taxes').textContent = fmt(sim.totalTaxes);
+      document.getElementById('res-grand-total').textContent = fmt(sim.grandTotal);
+
+      // Renderizar Gráfico de Barras Apilado
+      const total = sim.grandTotal || 1;
+      const pctFob = (op.fob / total) * 100;
+      const pctLog = ((op.freight + op.insurance) / total) * 100;
+      const pctTaxes = ((sim.adValorem + sim.igv + sim.ipm) / total) * 100;
+      const pctPerc = (sim.perception / total) * 100;
+
+      document.getElementById('costBarChart').innerHTML = `
+        <div style="width: ${pctFob}%" class="bg-slate-800 h-full" title="Valor FOB"></div>
+        <div style="width: ${pctLog}%" class="bg-blue-500 h-full" title="Flete y Seguro"></div>
+        <div style="width: ${pctTaxes}%" class="bg-emerald-500 h-full" title="Tributos (AV + IGV + IPM)"></div>
+        <div style="width: ${pctPerc}%" class="bg-amber-500 h-full" title="Percepción IGV"></div>
+      `;
+
+      document.getElementById('chartLegend').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-slate-800"></span> Valor Mercancía (FOB)</span>
+          <span class="font-semibold">${fmt(op.fob)} (${pctFob.toFixed(1)}%)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-blue-500"></span> Flete y Seguro Internacional</span>
+          <span class="font-semibold">${fmt(op.freight + op.insurance)} (${pctLog.toFixed(1)}%)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-emerald-500"></span> Tributos Definitivos (AV+IGV+IPM)</span>
+          <span class="font-semibold">${fmt(sim.adValorem + sim.igv + sim.ipm)} (${pctTaxes.toFixed(1)}%)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-amber-500"></span> Percepción IGV (Crédito fiscal)</span>
+          <span class="font-semibold">${fmt(sim.perception)} (${pctPerc.toFixed(1)}%)</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PANTALLA 4: ORIENTADOR DE REQUISITOS Y ALERTAS (F3 y F4)
+    // =========================================================================
+    function evaluateRequirementsAndAlerts() {
+      const op = state.operation;
+      const sim = state.simulation;
+      const alerts = [];
+      let risk = 'green';
+
+      // 1. Alerta por Ropa / Calzado Usado (Posible Mercancía Prohibida)
+      if (op.category === 'ropa' && op.condition === 'usada') {
+        risk = 'red';
+        alerts.push({
+          level: 'red',
+          title: 'Posible Mercancía Prohibida: Ropa y Calzado Usado',
+          meaning: 'La importación comercial de ropa y calzado usados se encuentra prohibida en el Perú por razones de salud pública y normativa sectorial.',
+          why: 'Seleccionaste la categoría "Ropa, Calzado y Textiles" en condición "Usada".',
+          action: 'No realices la compra ni el embarque. Si la mercancía llega a aduanas siendo prohibida, será objeto de comiso o reembarque obligatorio.',
+          norm: 'Ley N.° 28514 / Procedimiento DESPA-PE.00.06',
+          linkText: 'Consultar Mercancías Prohibidas SUNAT',
+          linkUrl: 'https://www.sunat.gob.pe/orientacionaduanera/mercanciasrestringidas/vuce.html'
+        });
+      }
+
+      // 2. Alerta por Mercancías Restringidas según Categoría (R6)
+      if (['cosmeticos', 'alimentos', 'juguetes', 'electronica'].includes(op.category)) {
+        if (risk !== 'red') risk = 'amber';
+        const entityInfo = categoryDefaults[op.category].entity;
+        alerts.push({
+          level: 'amber',
+          title: `Posible Mercancía Restringida (${entityInfo})`,
+          meaning: 'Para ingresar al país requiere una autorización, registro sanitario, notificación sanitaria o certificado de homologación previo.',
+          why: `La categoría "${categoryDefaults[op.category].label}" suele incluir productos regulados por entidades sectoriales.`,
+          action: 'Verifica con la subpartida nacional si tu producto exacto requiere permiso y tramítalo electrónicamente vía VUCE antes de embarcar.',
+          norm: 'D.S. N.° 010-2010-MINCETUR (VUCE) y DESPA-PE.00.06',
+          linkText: 'Ingresar a Portal VUCE Perú',
+          linkUrl: 'https://www.vuce.gob.pe/'
+        });
+      }
+
+      // 3. Alerta por Exceso de Límite Postal (R5)
+      if (sim.exceedsPostalLimit) {
+        risk = 'red';
+        alerts.push({
+          level: 'red',
+          title: 'Vía Postal Excede Tope de US$ 2,000 FOB',
+          meaning: 'Los envíos postales (SERPOST) solo califican al despacho simplificado Importa Fácil hasta US$ 2,000 FOB.',
+          why: `Ingresaste vía Postal con un valor FOB de US$ ${op.fob.toFixed(2)}.`,
+          action: 'Deberás tramitar una Declaración Aduanera de Mercancías (DAM) mediante un Agente de Aduanas autorizado o dividir/ajustar la modalidad logística.',
+          norm: 'D. Leg. N.° 1053 (Ley General de Aduanas) y Reglamento',
+          linkText: 'Ver Régimen de Importación SUNAT',
+          linkUrl: 'https://www.sunat.gob.pe/orientacionaduanera/despsimpimportacion/pagos.html'
+        });
+      }
+
+      // 4. Alerta por Percepción 10% Primera Importación (R4 - D. Leg. 1714)
+      if (state.isFirstImport && !sim.isPostalExempt) {
+        if (risk === 'green') risk = 'amber';
+        alerts.push({
+          level: 'amber',
+          title: 'Percepción del IGV del 10% (Primera Importación)',
+          meaning: 'SUNAT cobrará un adelanto del 10% sobre el valor total nacionalizado (CIF + tributos), el cual podrás usar como crédito fiscal si tienes RUC activo en régimen habilitado.',
+          why: 'Indicaste que es tu primera importación para el consumo (supuesto vigente desde el 02/03/2026 con el D. Leg. N.° 1714).',
+          action: 'Considera este desembolso dentro de tu flujo de caja inicial y verifica tu estado tributario (RUC activo y habido) antes de numerar la declaración.',
+          norm: 'Ley N.° 29173 y Decreto Legislativo N.° 1714 (2026)',
+          linkText: 'Consultar Tributos y Percepciones SUNAT',
+          linkUrl: 'https://www.sunat.gob.pe/orientacionaduanera/despsimpimportacion/pagos.html'
+        });
+      }
+
+      // 5. Alerta de Clasificación Arancelaria y Valoración (Siempre presente como orientación C1/R2)
+      alerts.push({
+        level: 'info',
+        title: 'Verificación Obligatoria de Subpartida Nacional',
+        meaning: 'La tasa exacta de Ad Valorem (0%, 6% u 11%) y posibles derechos antidumping o ISC dependen exclusivamente de la subpartida arancelaria de 10 dígitos.',
+        why: 'Una descripción comercial general no basta para fijar el arancel definitivo.',
+        action: 'Consulta el Arancel de Aduanas (D.S. 404-2021-EF) o solicita orientación arancelaria antes de confirmar tu presupuesto final.',
+        norm: 'Decreto Supremo N.° 404-2021-EF (Arancel de Aduanas)',
+        linkText: 'Ver Cartilla de Importación Formal SUNAT',
+        linkUrl: 'https://cultura.sunat.gob.pe/sites/default/files/2026-01/2025_Cartilla3_ImportacionFormal.pdf'
+      });
+
+      state.alerts = alerts;
+      state.riskLevel = risk;
+      renderAlertsUI();
+    }
+
+    function renderAlertsUI() {
+      const card = document.getElementById('trafficLightCard');
+      const riskConfigs = {
+        green: {
+          bg: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+          badge: 'bg-emerald-600 text-white',
+          icon: 'fa-circle-check text-emerald-600',
+          label: 'SEMÁFORO ORIENTATIVO: BAJO RIESGO APARENTE',
+          desc: 'Según los datos ingresados, no se detectan prohibiciones evidentes ni permisos sectoriales críticos, aunque siempre debes validar la subpartida nacional.'
+        },
+        amber: {
+          bg: 'bg-amber-50 border-amber-300 text-amber-950',
+          badge: 'bg-amber-500 text-white',
+          icon: 'fa-triangle-exclamation text-amber-600',
+          label: 'SEMÁFORO ORIENTATIVO: REQUIERE VERIFICACIÓN PREVIA',
+          desc: 'Existen condiciones tributarias (ej. Percepción 10%) o posibles permisos sectoriales (VUCE) que debes confirmar antes de pagar al proveedor.'
+        },
+        red: {
+          bg: 'bg-red-50 border-red-300 text-red-950',
+          badge: 'bg-red-600 text-white',
+          icon: 'fa-octagon-exclamation text-red-600',
+          label: 'SEMÁFORO ORIENTATIVO: ALERTA CRÍTICA / RESTRICCIÓN',
+          desc: 'Se detectó una posible prohibición de ingreso o exceso de límite de régimen. Detén la compra hasta validar la viabilidad legal con SUNAT o un especialista.'
+        }
+      };
+
+      const cfg = riskConfigs[state.riskLevel];
+      card.className = `rounded-2xl p-6 border-2 shadow-sm ${cfg.bg}`;
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+            <i class="fa-solid ${cfg.icon}"></i>
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ${cfg.badge} mb-1">
+              ${cfg.label}
+            </span>
+            <p class="text-xs sm:text-sm font-medium mt-1">${cfg.desc}</p>
+          </div>
+        </div>
+      `;
+
+      // Renderizar tarjetas de alertas con los 4 elementos exigidos en Sec. 3.2
+      const container = document.getElementById('alertsContainer');
+      container.innerHTML = state.alerts.map(a => {
+        const borderClass = a.level === 'red' ? 'border-red-200' : (a.level === 'amber' ? 'border-amber-200' : 'border-blue-200');
+        const headerBg = a.level === 'red' ? 'bg-red-50 text-red-900' : (a.level === 'amber' ? 'bg-amber-50 text-amber-900' : 'bg-blue-50 text-blue-900');
+        const icon = a.level === 'red' ? 'fa-ban text-red-600' : (a.level === 'amber' ? 'fa-triangle-exclamation text-amber-600' : 'fa-circle-info text-blue-600');
+
+        return `
+          <div class="bg-white rounded-2xl border ${borderClass} shadow-sm overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="px-5 py-3.5 ${headerBg} border-b ${borderClass} flex items-center gap-2.5">
+                <i class="fa-solid ${icon} text-base"></i>
+                <h4 class="font-bold text-sm">${a.title}</h4>
+              </div>
+              <div class="p-5 space-y-3 text-xs text-slate-600">
+                <div>
+                  <span class="font-bold text-slate-800 block">1. ¿Qué significa?</span>
+                  <p>${a.meaning}</p>
+                </div>
+                <div>
+                  <span class="font-bold text-slate-800 block">2. ¿Por qué aparece esta alerta?</span>
+                  <p>${a.why}</p>
+                </div>
+                <div>
+                  <span class="font-bold text-emerald-800 block">3. Acción preventiva recomendada:</span>
+                  <p class="text-slate-700 font-medium">${a.action}</p>
+                </div>
+              </div>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-500"><strong>Base:</strong> ${a.norm}</span>
+              <a href="${a.linkUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 font-bold inline-flex items-center gap-1 shrink-0">
+                ${a.linkText} <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // PANTALLA 5: REPORTE FINAL Y AUTOEVALUACIÓN (F5)
+    // =========================================================================
+    function renderFinalReport() {
+      const op = state.operation;
+      const sim = state.simulation;
+      const fmt = (n) => `$ ${n.toFixed(2)}`;
+
+      document.getElementById('reportOperationDetails').innerHTML = `
+        <div><span class="text-slate-500">Categoría:</span> <strong>${categoryDefaults[op.category].label}</strong></div>
+        <div><span class="text-slate-500">País Origen:</span> <strong>${op.origin}</strong></div>
+        <div class="col-span-2"><span class="text-slate-500">Mercancía:</span> <strong>${op.description}</strong> (${op.condition})</div>
+        <div><span class="text-slate-500">Vía de Ingreso:</span> <strong>${getShippingLabel(op.shippingMethod)}</strong></div>
+        <div><span class="text-slate-500">Primera Importación:</span> <strong>${state.isFirstImport ? 'Sí' : 'No'}</strong></div>
+      `;
+
+      document.getElementById('reportTaxDetails').innerHTML = `
+        <div class="flex justify-between"><span>Valor FOB + Flete + Seguro (CIF Ref.):</span> <strong>${fmt(sim.cif)}</strong></div>
+        <div class="flex justify-between"><span>Ad Valorem Ref. (${sim.avRate}%):</span> <span>${fmt(sim.adValorem)}</span></div>
+        <div class="flex justify-between"><span>IGV (16%) + IPM (2%):</span> <span>${fmt(sim.igv + sim.ipm)}</span></div>
+        <div class="flex justify-between"><span>Percepción IGV (${sim.isPostalExempt ? '0%' : sim.percRate + '%'}):</span> <span>${fmt(sim.perception)}</span></div>
+        <div class="flex justify-between pt-2 border-t border-slate-200 font-bold text-emerald-800">
+          <span>Total Tributos y Percepción Estimados:</span> <span>${fmt(sim.totalTaxes)}</span>
+        </div>
+        <div class="flex justify-between font-extrabold text-slate-900 text-sm">
+          <span>Costo Total Estimado (CIF + Tributos):</span> <span>${fmt(sim.grandTotal)}</span>
+        </div>
+      `;
+
+      document.getElementById('reportAlertsSummary').innerHTML = state.alerts.map(a => `
+        <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-start gap-2">
+          <span class="font-bold ${a.level === 'red' ? 'text-red-600' : (a.level === 'amber' ? 'text-amber-600' : 'text-blue-600')}">•</span>
+          <div><strong>${a.title}:</strong> ${a.action}</div>
+        </div>
+      `).join('');
+
+      updatePilotKPIs();
+    }
+
+    function submitSelfEval(e) {
+      e.preventDefault();
+      const q1 = document.getElementById('q1').value;
+      const q2 = document.getElementById('q2').value;
+      const q3 = document.querySelector('input[name="q3"]:checked').value;
+
+      state.pilotStats.sessions += 1;
+      if (q1 === 'correct') state.pilotStats.compCorrect += 1;
+      if (q2 === 'correct') state.pilotStats.restCorrect += 1;
+      if (q3 === 'si') state.pilotStats.consYes += 1;
+
+      const score = (q1 === 'correct' ? 1 : 0) + (q2 === 'correct' ? 1 : 0);
+      const fb = document.getElementById('evalFeedback');
+      fb.classList.remove('hidden');
+      fb.innerHTML = `
+        <p class="font-bold text-sm mb-1">¡Gracias por completar tu autoevaluación! (${score}/2 respuestas clave correctas)</p>
+        <p>${score === 2 
+          ? 'Excelente: identificaste correctamente que los tributos parten del Valor CIF y que debes verificar restricciones en SUNAT/VUCE antes de comprar.' 
+          : 'Recuerda: la base aduanera es el Valor CIF (FOB + Flete + Seguro) y toda verificación de permisos sectoriales debe hacerse antes del embarque.'}</p>
+      `;
+
+      document.getElementById('evalSubmitBtn').disabled = true;
+      document.getElementById('evalSubmitBtn').classList.add('opacity-50', 'cursor-not-allowed');
+      document.getElementById('evalSubmitBtn').textContent = 'Autoevaluación Registrada ✓';
+      updatePilotKPIs();
+    }
+
+    function updatePilotKPIs() {
+      const s = state.pilotStats;
+      const pComp = Math.round((s.compCorrect / s.sessions) * 100);
+      const pRest = Math.round((s.restCorrect / s.sessions) * 100);
+      const pCons = Math.round((s.consYes / s.sessions) * 100);
+
+      document.getElementById('sessionCounter').textContent = `Muestra piloto: ${s.sessions} reg.`;
+      document.getElementById('kpi-comp').textContent = `${pComp}% (Meta: ≥80%)`;
+      document.getElementById('bar-comp').style.width = `${pComp}%`;
+      document.getElementById('kpi-rest').textContent = `${pRest}% (Meta: ≥85%)`;
+      document.getElementById('bar-rest').style.width = `${pRest}%`;
+      document.getElementById('kpi-cons').textContent = `${pCons}% (Meta: ≥80%)`;
+      document.getElementById('bar-cons').style.width = `${pCons}%`;
+    }
+
+    // =========================================================================
+    // UTILIDADES: CASOS DE PRUEBA (HACKATHON), GLOSARIO Y PORTAPAPELES
+    // =========================================================================
+    function toggleDemoMenu() {
+      document.getElementById('demoMenu').classList.toggle('hidden');
+    }
+
+    function loadPreset(presetKey) {
+      document.getElementById('demoMenu').classList.add('hidden');
+      if (presetKey === 'postal_bajo') {
+        state.isFirstImport = true;
+        document.querySelector('input[name="firstImport"][value="si"]').checked = true;
+        document.getElementById('category').value = 'electronica';
+        document.getElementById('description').value = 'Fundas protectoras para smartphone y soportes';
+        document.getElementById('origin').value = 'China';
+        document.querySelector('input[name="condition"][value="nueva"]').checked = true;
+        document.querySelector('input[name="shippingMethod"][value="postal"]').checked = true;
+        document.getElementById('fob').value = '140.00';
+        document.getElementById('freight').value = '18.00';
+        document.getElementById('insurance').value = '2.10';
+      } else if (presetKey === 'primera_imp') {
+        state.isFirstImport = true;
+        document.querySelector('input[name="firstImport"][value="si"]').checked = true;
+        document.getElementById('category').value = 'ropa';
+        document.getElementById('description').value = 'Lote de polos de algodón para emprendimiento textil';
+        document.getElementById('origin').value = 'China';
+        document.querySelector('input[name="condition"][value="nueva"]').checked = true;
+        document.querySelector('input[name="shippingMethod"][value="carga"]').checked = true;
+        document.getElementById('fob').value = '1200.00';
+        document.getElementById('freight').value = '180.00';
+        document.getElementById('insurance').value = '18.00';
+      } else if (presetKey === 'restringida') {
+        state.isFirstImport = false;
+        document.querySelector('input[name="firstImport"][value="no"]').checked = true;
+        document.getElementById('category').value = 'cosmeticos';
+        document.getElementById('description').value = 'Sérum facial hidratante y protectores solares';
+        document.getElementById('origin').value = 'Estados Unidos';
+        document.querySelector('input[name="condition"][value="nueva"]').checked = true;
+        document.querySelector('input[name="shippingMethod"][value="courier"]').checked = true;
+        document.getElementById('fob').value = '650.00';
+        document.getElementById('freight').value = '75.00';
+        document.getElementById('insurance').value = '9.75';
+      } else if (presetKey === 'prohibida_usada') {
+        state.isFirstImport = true;
+        document.querySelector('input[name="firstImport"][value="si"]').checked = true;
+        document.getElementById('category').value = 'ropa';
+        document.getElementById('description').value = 'Fardos de casacas y pantalones usados';
+        document.getElementById('origin').value = 'Estados Unidos';
+        document.querySelector('input[name="condition"][value="usada"]').checked = true;
+        document.querySelector('input[name="shippingMethod"][value="postal"]').checked = true;
+        document.getElementById('fob').value = '2400.00';
+        document.getElementById('freight').value = '250.00';
+        document.getElementById('insurance').value = '36.00';
+      }
+
+      onCategoryChange();
+      validateCoherence();
+      goToStep(3);
+      showToast('Caso de prueba cargado correctamente');
+    }
+
+    function getShippingLabel(code) {
+      return code === 'postal' ? 'Envío Postal (SERPOST)' : (code === 'courier' ? 'Courier / Envío Rápido' : 'Carga General (Aérea/Marítima)');
+    }
+
+    function showGlossary(topic) {
+      const entries = {
+        fob: {
+          title: 'Valor FOB (Free On Board)',
+          body: '<p>Es el valor de la mercancía puesta a bordo del medio de transporte internacional en el puerto o aeropuerto de origen. Incluye el costo del producto y gastos hasta embarcarlo, pero <strong>no incluye</strong> el flete internacional ni el seguro hacia el Perú.</p>'
+        },
+        flete: {
+          title: 'Flete Internacional',
+          body: '<p>Es el costo del transporte de la mercancía desde el país de exportación hasta el puerto o aeropuerto de ingreso en el Perú. Forma parte del Valor en Aduana (CIF).</p>'
+        },
+        advalorem: {
+          title: 'Derechos Arancelarios Ad Valorem',
+          body: '<p>Es un tributo aduanero calculado como un porcentaje (0%, 6% u 11% según el Arancel de Aduanas del Perú) sobre el <strong>Valor CIF</strong>. La tasa exacta depende de la Subpartida Nacional de 10 dígitos asignada a la mercancía.</p>'
+        },
+        percepcion1714: {
+          title: 'Régimen de Percepción del IGV (D. Leg. N.° 1714)',
+          body: '<p>La percepción del IGV es un pago adelantado del impuesto que realiza el importador al momento de nacionalizar la mercancía.</p><p>Conforme a la normativa vigente desde el <strong>2 de marzo de 2026 (D. Leg. N.° 1714)</strong>, se aplica excepcionalmente la tasa del <strong>10%</strong> cuando el importador realiza por primera vez una importación para el consumo gravada con IGV, o incurre en determinados supuestos de incumplimiento tributario. Para importadores recurrentes en regla, la tasa general es de <strong>3.5%</strong> (y <strong>5%</strong> en bienes usados).</p>'
+        }
+      };
+
+      const item = entries[topic];
+      if (!item) return;
+      document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-circle-info text-blue-600"></i> ${item.title}`;
+      document.getElementById('modalBody').innerHTML = item.body;
+      document.getElementById('glossaryModal').classList.remove('hidden');
+    }
+
+    function openGlossaryModal() {
+      document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-book text-emerald-600"></i> Glosario Rápido para Pequeños Importadores`;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="space-y-3">
+          <div><strong class="text-slate-900">• Subpartida Nacional:</strong> Código numérico de 10 dígitos que identifica exactamente cada mercancía en el Arancel de Aduanas y determina sus impuestos y restricciones.</div>
+          <div><strong class="text-slate-900">• Valor CIF:</strong> Suma del Valor FOB + Flete Internacional + Seguro. Constituye la base referencial inicial para calcular tributos aduaneros.</div>
+          <div><strong class="text-slate-900">• Mercancía Restringida:</strong> Producto que requiere permiso, registro o autorización de una entidad estatal (DIGEMID, DIGESA, MTC, SENASA) para ingresar legalmente al Perú.</div>
+          <div><strong class="text-slate-900">• VUCE:</strong> Ventanilla Única de Comercio Exterior, plataforma electrónica donde se tramitan dichos permisos antes de importar.</div>
+        </div>
+      `;
+      document.getElementById('glossaryModal').classList.remove('hidden');
+    }
+
+    function closeGlossaryModal() {
+      document.getElementById('glossaryModal').classList.add('hidden');
+    }
+
+    function copyReportSummary() {
+      const op = state.operation;
+      const sim = state.simulation;
+      const text = `RESUMEN REFERENCIAL - IMPORTA FÁCIL (PROTOTIPO ACADÉMICO UPAO 2026)\n` +
+        `Mercancía: ${op.description} (${op.origin} - ${op.condition})\n` +
+        `Vía: ${getShippingLabel(op.shippingMethod)}\n` +
+        `CIF Referencial: $${sim.cif.toFixed(2)} | Tributos y Percepción Est.: $${sim.totalTaxes.toFixed(2)} | Total Est.: $${sim.grandTotal.toFixed(2)}\n` +
+        `Aviso: Simulación educativa no vinculante ni afiliada a SUNAT/SERPOST. Verificar en SUNAT y VUCE.`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Resumen copiado al portapapeles');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function resetSimulator() {
+      document.getElementById('selfEvalForm').reset();
+      document.getElementById('evalFeedback').classList.add('hidden');
+      const btn = document.getElementById('evalSubmitBtn');
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      btn.textContent = 'Enviar Autoevaluación y Ver Indicadores';
+      goToStep(1);
+    }
+  </script>
+</body>
+</html>
